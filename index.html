@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>十二月 SLOT 戰績</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+  :root {
+    --color-bg: #faf9f5; --color-fg: #1f1e1b; --color-fg-muted: #6b6860; --color-panel: #ffffff; --color-border-line: #e3e0d6;
+    --color-ok: #2e7d4f; --color-bad: #c0392b; --color-warn: #c98a12; --color-accent: #3b6fd4;
+    --cds-text-secondary: #6b6860; --cds-chart-axis: #b9b5aa; --cds-chart-grid: #ece9e0; --cds-chart-reference: #8f8b80;
+    --cds-surface-popover: #ffffff; --cds-border: #e3e0d6; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.12);
+    --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    --font-anthropic-serif: Georgia, "Noto Serif TC", "PMingLiU", serif;
+    --cds-font-size-title: 1.5rem; --cds-font-size-heading: 1.15rem; --cds-font-size-body: .95rem; --cds-font-size-caption: .8rem;
+    --cds-font-weight-medium: 600; --cds-radius: 10px;
+    --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-xl: 32px;
+    --cds-pad-sm: 6px; --cds-pad-md: 10px; --cds-pad-lg: 16px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #1c1b19; --color-fg: #eeece6; --color-fg-muted: #a29f96; --color-panel: #262522; --color-border-line: #3a3833;
+      --color-ok: #5cc28a; --color-bad: #f07167; --color-warn: #e8b34a; --color-accent: #7ea6f2;
+      --cds-text-secondary: #a29f96; --cds-chart-axis: #55524b; --cds-chart-grid: #302e2a; --cds-chart-reference: #8a867c;
+      --cds-surface-popover: #2c2b28; --cds-border: #3a3833; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
+  body { padding: 32px 16px 48px; }
+  .page { max-width: 1080px; margin: 0 auto; }
+  .dash-select { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 6px 10px; }
+  .dash-skeleton { color: transparent !important; background: var(--color-border-line); border-radius: 6px; animation: sk 1.2s ease-in-out infinite alternate; }
+  @keyframes sk { from { opacity: .45; } to { opacity: .9; } }
+  .lock { min-height: 70vh; display: flex; align-items: center; justify-content: center; font-family: var(--font-anthropic-sans); }
+  .lock form { width: 100%; max-width: 22rem; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .lock h1 { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 1.5rem; }
+  .lock p { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .lock input[type=password] { font: inherit; font-size: 1rem; padding: 10px 12px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-bg); color: var(--color-fg); }
+  .lock label { display: flex; gap: 6px; align-items: center; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .lock button { font: inherit; font-size: 1rem; padding: 10px; border: 0; border-radius: 8px; background: var(--color-fg); color: var(--color-bg); cursor: pointer; }
+  .lock button:disabled { opacity: .6; cursor: wait; }
+  .lock .msg { color: var(--color-bad); min-height: 1.2em; }
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <form id="lock-form" autocomplete="off">
+    <h1>十二月 SLOT 戰績</h1>
+    <p>這個頁面需要密碼才能查看。</p>
+    <input type="password" id="lock-pw" placeholder="輸入密碼" aria-label="密碼" required autofocus>
+    <label><input type="checkbox" id="lock-remember" checked> 在這台裝置記住密碼</label>
+    <button type="submit" id="lock-btn">查看戰績</button>
+    <p class="msg" id="lock-msg" role="alert"></p>
+  </form>
+</div>
+<div class="page" id="page" hidden>
+<script>
+  // 獨立網頁版的小型 dash：讀取加密資料、輸入密碼解密，再執行 calc 與 draw
+  window.dash = (() => {
+    const calcs = {}, draws = {};
+    let cache = {}, raw = {}, state = {status: 'loading'};
+    const run = (name) => document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => { try { draws[name](el); } catch (e) { console.error(name, e); } });
+    const api = {
+      colors: ['var(--color-accent)'],
+      calc(name, def) { calcs[name] = def; },
+      draw(name, fn) { if (fn) draws[name] = fn; else run(name); },
+      data(name) {
+        if (state.status !== 'ok') return state;
+        if (name in raw) return {status: 'ok', data: raw[name]};
+        if (!(name in cache)) { const c = calcs[name]; cache[name] = c ? c.fn(...c.inputs.map((i) => api.data(i).data)) : []; }
+        return {status: 'ok', data: cache[name]};
+      },
+      redraw() { Object.keys(draws).forEach(run); },
+      load(j) {
+        const withId = (a) => (a || []).map((r) => ({id: r.date, ...r}));
+        raw = {days: withId(j.days), series: withId(j.series), games: withId(j.games)};
+        cache = {}; state = {status: 'ok'}; api.updated = j.updated;
+      },
+      fail() { state = {status: 'error'}; },
+    };
+    return api;
+  })();
+</script>
+<style>
+  .sw { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .sw-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .sw-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .sw-lede { margin: 0; font-size: var(--cds-font-size-body); line-height: 1.6; max-width: 62ch; }
+  .sw-lede b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .sw-meta { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .sw-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--cds-gap-md); }
+  .sw-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+  .sw-tile-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); letter-spacing: .04em; }
+  .sw-tile-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.15; overflow-wrap: anywhere; }
+  .sw-tile-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .sw-tile--lead .sw-tile-value { font-size: calc(var(--cds-font-size-title) * 1.25); }
+  .sw-pos { color: var(--color-ok); }
+  .sw-neg { color: var(--color-bad); }
+  .sw-section { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .sw-section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--cds-gap-sm); }
+  .sw-section-head > div { display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+  .sw-h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+  .sw-sub { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .sw-chart { position: relative; min-height: 15rem; min-width: 0; }
+  .sw-chart--tall { min-height: 18rem; }
+  .sw-chart svg { display: block; width: 100%; overflow: visible; }
+  .sw-chart .tick text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .sw-chart .domain { stroke: var(--cds-chart-axis); }
+  .sw-chart .tick line { stroke: var(--cds-chart-grid); }
+  .sw-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2; }
+  .sw-tip b { display: block; font-weight: var(--cds-font-weight-medium); margin-bottom: 2px; }
+  .sw-tip span { color: var(--cds-text-secondary); }
+  .sw-empty { display: flex; align-items: center; justify-content: center; min-height: 15rem; padding: var(--cds-pad-lg); text-align: center; color: var(--color-fg-muted); border: 1px dashed var(--color-border-line); border-radius: var(--cds-radius); font-size: var(--cds-font-size-body); line-height: 1.6; }
+  .sw-table-wrap { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .sw-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+  .sw-table th, .sw-table td { padding: var(--cds-pad-sm) var(--cds-pad-md); text-align: right; white-space: nowrap; border-bottom: 1px solid var(--color-border-line); }
+  .sw-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); background: var(--color-panel); }
+  .sw-table th:first-child, .sw-table td:first-child, .sw-table th:last-child, .sw-table td:last-child { text-align: left; }
+  .sw-table tbody tr:last-child td { border-bottom: 0; }
+  .sw-table td.sw-empty-cell { text-align: center; color: var(--color-fg-muted); white-space: normal; padding: var(--cds-pad-lg); }
+  .sw-notes { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.7; }
+  .sw-notes summary { cursor: pointer; color: var(--color-fg); }
+  .sw-notes ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; }
+  .sw-err { color: var(--color-bad); }
+</style>
+
+<div class="sw">
+  <header class="sw-head" id="overview">
+    <h1 class="sw-title">十二月 SLOT 戰績</h1>
+    <p class="sw-lede" data-read lang="zh-TW">
+      <span data-draw="ledeState"></span>
+      <span class="sw-lede-empty">十二月的戰績還沒進來。每天中午 12:30 會自動加上前一天的結果，12/1 的戰績會在 12/2 中午出現。</span>
+      <span class="sw-lede-full" hidden>截至 <b data-draw="lastDate" data-source="summary" data-field="lastDate" data-row="0">—</b>，十二月共出賽 <b data-draw="dayCount" data-source="summary" data-field="days" data-row="0">—</b> 天，累計<span data-draw="netWord">—</span> <b data-draw="netAbs" data-source="summary" data-field="netAbs" data-row="0">—</b>。</span>
+    </p>
+    <p class="sw-meta">金額單位：新台幣 NT$，依每天的美元匯率換算　|　每天中午 12:30 更新前一天（台灣時間）　|　<span id="sw-updated"></span></p>
+  </header>
+
+  <section class="sw-tiles" id="totals" aria-label="本月總覽">
+    <div class="sw-tile sw-tile--lead" id="tile-net">
+      <span class="sw-tile-label">本月淨損益</span>
+      <span class="sw-tile-value dash-skeleton" data-draw="tNet" data-source="summary" data-field="net" data-row="0">—</span>
+      <span class="sw-tile-note">投注 <span data-draw="tBetNet" data-source="summary" data-field="betNet" data-row="0">—</span>・獎金 <span data-draw="tBonusIn" data-source="summary" data-field="bonus" data-row="0">—</span></span>
+    </div>
+    <div class="sw-tile" id="tile-bonus">
+      <span class="sw-tile-label">獎金合計</span>
+      <span class="sw-tile-value dash-skeleton" data-draw="tBonus" data-source="summary" data-field="bonus" data-row="0">—</span>
+      <span class="sw-tile-note"><span data-draw="tBonusN" data-source="summary" data-field="bonusCount" data-row="0">—</span> 筆（返水、Reload、贈券等）</span>
+    </div>
+    <div class="sw-tile" id="tile-wager">
+      <span class="sw-tile-label">總出發金額</span>
+      <span class="sw-tile-value dash-skeleton" data-draw="tWager" data-source="summary" data-field="wager" data-row="0">—</span>
+      <span class="sw-tile-note"><span data-draw="tBets" data-source="summary" data-field="bets" data-row="0">—</span> 筆投注・投注報酬率 <span data-draw="tRet" data-source="summary" data-field="ret" data-row="0">—</span></span>
+    </div>
+    <div class="sw-tile" id="tile-payout">
+      <span class="sw-tile-label">總結算金額</span>
+      <span class="sw-tile-value dash-skeleton" data-draw="tPayout" data-source="summary" data-field="payout" data-row="0">—</span>
+      <span class="sw-tile-note">出賽 <span data-draw="tDays" data-source="summary" data-field="days" data-row="0">—</span> 天，贏 <span data-draw="tWins" data-source="summary" data-field="wins" data-row="0">—</span> 天</span>
+    </div>
+    <div class="sw-tile" id="tile-best">
+      <span class="sw-tile-label">單日最佳</span>
+      <span class="sw-tile-value dash-skeleton" data-draw="tBest" data-source="summary" data-field="bestNet" data-row="0">—</span>
+      <span class="sw-tile-note" data-draw="tBestDay" data-source="summary" data-field="bestDate" data-row="0">—</span>
+    </div>
+    <div class="sw-tile" id="tile-worst">
+      <span class="sw-tile-label">單日最差</span>
+      <span class="sw-tile-value dash-skeleton" data-draw="tWorst" data-source="summary" data-field="worstNet" data-row="0">—</span>
+      <span class="sw-tile-note" data-draw="tWorstDay" data-source="summary" data-field="worstDate" data-row="0">—</span>
+    </div>
+  </section>
+
+  <section class="sw-section" id="trend">
+    <div class="sw-section-head">
+      <div>
+        <h2 class="sw-h2">逐筆走勢</h2>
+        <p class="sw-sub">每一注依下注時間排列，線是累計損益（含獎金），◆ 是領到獎金的時間點</p>
+      </div>
+      <select class="dash-select" id="trend-day" data-draw="dayPick" aria-label="選擇日期" data-source="series"></select>
+    </div>
+    <div class="sw-chart sw-chart--tall" data-draw="betChart" data-source="series"></div>
+  </section>
+
+  <section class="sw-section" id="cumulative">
+    <h2 class="sw-h2">每日累計損益</h2>
+    <p class="sw-sub">每天收盤後的累計淨損益</p>
+    <div class="sw-chart" data-draw="cumChart" data-source="cumulative"></div>
+  </section>
+
+  <section class="sw-section" id="daily">
+    <h2 class="sw-h2">每日損益</h2>
+    <p class="sw-sub">綠色為當天賺、紅色為當天賠</p>
+    <div class="sw-chart" data-draw="dayChart" data-source="days"></div>
+  </section>
+
+  <section class="sw-section" id="games">
+    <h2 class="sw-h2">各遊戲 RTP</h2>
+    <p class="sw-sub">本月累計，依出發金額排序。RTP = 結算 ÷ 出發，超過 100% 代表這個遊戲目前是賺的</p>
+    <div class="sw-table-wrap">
+      <table class="sw-table" data-source="gameStats" data-row-key="game">
+        <thead>
+          <tr>
+            <th data-field="game">遊戲</th>
+            <th data-field="bets">投注筆數</th>
+            <th data-field="wager">出發金額</th>
+            <th data-field="payout">結算金額</th>
+            <th data-field="net">損益</th>
+            <th data-field="rtp">RTP</th>
+            <th data-field="provider">供應商</th>
+          </tr>
+        </thead>
+        <tbody data-draw="gameRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sw-section" id="table">
+    <h2 class="sw-h2">每日明細</h2>
+    <div class="sw-table-wrap">
+      <table class="sw-table" data-source="days" data-row-key="id">
+        <thead>
+          <tr>
+            <th data-field="date">日期</th>
+            <th data-field="bets">投注筆數</th>
+            <th data-source="daysNtd" data-field="wager">出發金額</th>
+            <th data-source="daysNtd" data-field="payout">結算金額</th>
+            <th data-source="daysNtd" data-field="betNet">投注損益</th>
+            <th data-source="daysNtd" data-field="bonus">獎金</th>
+            <th data-source="daysNtd" data-field="net">總損益</th>
+            <th data-source="daysNtd" data-field="ret">報酬率</th>
+            <th data-field="rate">美元匯率</th>
+            <th data-field="topGame">主要遊戲</th>
+          </tr>
+        </thead>
+        <tbody data-draw="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="sw-notes" id="notes">
+    <summary>數字怎麼算</summary>
+    <ul>
+      <li>資料來源是 Stake「我的投注 → 檔案庫」的投注封存檔，不含存提款。</li>
+      <li>一天以台灣時間午夜切日。Stake 的封存隔天才產生，所以每天中午更新的是前一天的結果。</li>
+      <li>出發金額是當天所有下注的總額（流水），結算金額是當天總派彩，投注損益 = 結算 − 出發，投注報酬率 = 投注損益 ÷ 出發。</li>
+      <li>獎金取自 Stake「交易紀錄 → 獎金」，包含返水、Reload 獎勵、贈券、手動發放等；DOGE 獎金用當天下注的平均幣價換成美元。總損益 = 投注損益 + 獎金。</li>
+      <li>原始下注以 DOGE 為主，每一筆先用下注當下的幣價換成美元，再用當天的美元兌新台幣匯率（國際中間價）換成新台幣。每天用的匯率列在明細表。</li>
+      <li>逐筆走勢的每一個點是一注，高度是到那一注為止的累計損益。</li>
+      <li>主要遊戲是當天出發金額最高的遊戲。</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  window.SW = {
+    pick: '',
+    ntd(v, signed) {
+      if (v == null || !isFinite(v)) return '—';
+      const s = 'NT$' + d3.format(',.0f')(Math.abs(Math.round(v)));
+      if (!signed) return (v < 0 ? '-' : '') + s;
+      const r = Math.round(v);
+      return (r > 0 ? '+' : r < 0 ? '−' : '') + s;
+    },
+    axisNtd(v) { return (v < 0 ? '−' : '') + d3.format('~s')(Math.abs(v)).replace('k', 'K'); },
+    pct(v) { return v == null || !isFinite(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + d3.format('.1%')(Math.abs(v)); },
+    md(iso) { if (!iso) return '—'; const p = String(iso).split('-'); return Number(p[1]) + '/' + Number(p[2]); },
+    num(v) { const n = Number(v); return isFinite(n) ? n : 0; },
+    tone(el, v) { el.classList.toggle('sw-pos', v > 0); el.classList.toggle('sw-neg', v < 0); },
+    monthRange(rows) {
+      const p = d3.utcParse('%Y-%m-%d');
+      const a = d3.utcMonth.floor(p(rows[0].date)), b = d3.utcMonth.offset(d3.utcMonth.floor(p(rows[rows.length - 1].date)), 1);
+      return [a, b];
+    },
+    clean(rows) {
+      return (rows || []).map((r) => {
+        const rate = Number(r.rate) > 0 ? Number(r.rate) : null;
+        const usd = {wager: SW.num(r.wager), payout: SW.num(r.payout), net: SW.num(r.net), bonus: SW.num(r.bonus)};
+        usd.betNet = r.betNet == null ? usd.net - usd.bonus : SW.num(r.betNet);
+        return {
+          id: String(r.id), date: String(r.date || r.id), bets: SW.num(r.bets), rate, bonusCount: SW.num(r.bonusCount),
+          wager: rate ? usd.wager * rate : null, payout: rate ? usd.payout * rate : null, net: rate ? usd.net * rate : null,
+          betNet: rate ? usd.betNet * rate : null, bonus: rate ? usd.bonus * rate : null,
+          topGame: r.topGame == null ? '' : String(r.topGame),
+        };
+      }).filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.date)).sort((a, b) => d3.ascending(a.date, b.date));
+    },
+  };
+
+  dash.calc('summary', {
+    title: '本月總計（新台幣）',
+    description: '把每日戰績換成新台幣後加總：出賽天數、筆數、出發、結算、淨損益、報酬率，以及單日最佳與最差。',
+    inputs: ['days'],
+    fn: (days) => {
+      const rows = SW.clean(days).filter((r) => r.rate);
+      if (!rows.length) return [];
+      const wager = d3.sum(rows, (r) => r.wager), payout = d3.sum(rows, (r) => r.payout);
+      const betNet = d3.sum(rows, (r) => r.betNet), bonus = d3.sum(rows, (r) => r.bonus), net = d3.sum(rows, (r) => r.net);
+      const best = d3.greatest(rows, (r) => r.net), worst = d3.least(rows, (r) => r.net);
+      return [{
+        days: rows.length, wins: rows.filter((r) => r.net > 0).length,
+        bets: d3.sum(rows, (r) => r.bets), wager, payout, betNet, bonus, bonusCount: d3.sum(rows, (r) => r.bonusCount),
+        net, netAbs: Math.abs(net),
+        ret: wager ? betNet / wager : null,
+        lastDate: rows[rows.length - 1].date,
+        bestDate: best.date, bestNet: best.net, worstDate: worst.date, worstNet: worst.net,
+      }];
+    },
+  });
+
+  dash.calc('daysNtd', {
+    title: '每日戰績（新台幣）',
+    description: '每天的出發、結算、損益乘上當天的美元兌新台幣匯率，四捨五入到元；報酬率 = 損益 ÷ 出發。',
+    inputs: ['days'],
+    fn: (days) => SW.clean(days).filter((r) => r.rate).map((r) => ({
+      id: r.id, date: r.date,
+      wager: Math.round(r.wager), payout: Math.round(r.payout), betNet: Math.round(r.betNet), bonus: Math.round(r.bonus), net: Math.round(r.net),
+      ret: r.wager ? r.betNet / r.wager : null,
+    })),
+  });
+
+  dash.calc('gameStats', {
+    title: '各遊戲本月統計（新台幣）',
+    description: '把每天各遊戲的出發、結算乘上當天匯率換成新台幣後，依遊戲加總；RTP = 結算 ÷ 出發。',
+    inputs: ['games'],
+    fn: (games) => {
+      const toArr = (v) => {
+        if (Array.isArray(v)) return v;
+        if (typeof v === 'string') { try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch { return []; } }
+        if (v && typeof v === 'object') return Object.keys(v).sort((a, b) => a - b).map((k) => v[k]);
+        return [];
+      };
+      const acc = new Map();
+      for (const day of games || []) {
+        const rate = Number(day.rate);
+        if (!(rate > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(day.date || day.id))) continue;
+        for (const g of toArr(day.list)) {
+          const name = String(g.game || '(未知遊戲)');
+          const a = acc.get(name) || {game: name, provider: '', bets: 0, wager: 0, payout: 0};
+          a.provider = a.provider || String(g.provider || '');
+          a.bets += Number(g.bets) || 0;
+          a.wager += (Number(g.wager) || 0) * rate;
+          a.payout += (Number(g.payout) || 0) * rate;
+          acc.set(name, a);
+        }
+      }
+      return [...acc.values()].map((a) => ({
+        game: a.game, provider: a.provider, bets: a.bets,
+        wager: Math.round(a.wager), payout: Math.round(a.payout), net: Math.round(a.payout - a.wager),
+        rtp: a.wager ? a.payout / a.wager : null,
+      })).sort((a, b) => d3.descending(a.wager, b.wager));
+    },
+  });
+
+  dash.calc('cumulative', {
+    title: '每日累計損益（新台幣）',
+    description: '依日期排序，把每天換成新台幣的損益逐日加起來。',
+    inputs: ['days'],
+    fn: (days) => {
+      let run = 0;
+      return SW.clean(days).filter((r) => r.rate).map((r) => { run += r.net; return {id: r.id, date: r.date, net: r.net, cum: run}; });
+    },
+  });
+</script>
+
+<script>
+  const sum = () => dash.data('summary');
+  const val = (field) => { const s = sum(); return s.status === 'ok' && s.data && s.data[0] ? s.data[0][field] : undefined; };
+  const settle = (el) => { if (sum().status !== 'loading') el.classList.remove('dash-skeleton'); };
+
+  dash.draw('ledeState', () => {
+    const has = val('days') > 0;
+    document.querySelectorAll('.sw-lede-empty').forEach((e) => { e.hidden = has; });
+    document.querySelectorAll('.sw-lede-full').forEach((e) => { e.hidden = !has; });
+  });
+  dash.draw('lastDate', (el) => { el.textContent = SW.md(val('lastDate')); });
+  dash.draw('dayCount', (el) => { const v = val('days'); el.textContent = v == null ? '—' : String(v); });
+  dash.draw('netWord', (el) => { const v = val('net'); el.textContent = v == null ? '—' : Math.round(v) > 0 ? '賺' : Math.round(v) < 0 ? '賠' : '打平'; });
+  dash.draw('netAbs', (el) => { const v = val('netAbs'); el.textContent = v == null ? '—' : SW.ntd(v); SW.tone(el, val('net')); });
+
+  dash.draw('tNet', (el) => { const v = val('net'); el.textContent = SW.ntd(v, true); SW.tone(el, v ?? 0); settle(el); });
+  dash.draw('tRet', (el) => { const v = val('ret'); el.textContent = SW.pct(v); SW.tone(el, v ?? 0); });
+  dash.draw('tBetNet', (el) => { const v = val('betNet'); el.textContent = SW.ntd(v, true); SW.tone(el, v ?? 0); });
+  dash.draw('tBonusIn', (el) => { const v = val('bonus'); el.textContent = SW.ntd(v, true); SW.tone(el, v ?? 0); });
+  dash.draw('tBonus', (el) => { const v = val('bonus'); el.textContent = SW.ntd(v, true); SW.tone(el, v ?? 0); settle(el); });
+  dash.draw('tBonusN', (el) => { const v = val('bonusCount'); el.textContent = v == null ? '—' : String(v); });
+  dash.draw('tWager', (el) => { el.textContent = SW.ntd(val('wager')); settle(el); });
+  dash.draw('tBets', (el) => { const v = val('bets'); el.textContent = v == null ? '—' : d3.format(',')(v); });
+  dash.draw('tPayout', (el) => { el.textContent = SW.ntd(val('payout')); settle(el); });
+  dash.draw('tDays', (el) => { const v = val('days'); el.textContent = v == null ? '—' : String(v); });
+  dash.draw('tWins', (el) => { const v = val('wins'); el.textContent = v == null ? '—' : String(v); });
+  dash.draw('tBest', (el) => { const v = val('bestNet'); el.textContent = SW.ntd(v, true); SW.tone(el, v ?? 0); settle(el); });
+  dash.draw('tBestDay', (el) => { el.textContent = SW.md(val('bestDate')); });
+  dash.draw('tWorst', (el) => { const v = val('worstNet'); el.textContent = SW.ntd(v, true); SW.tone(el, v ?? 0); settle(el); });
+  dash.draw('tWorstDay', (el) => { el.textContent = SW.md(val('worstDate')); });
+
+  function emptyBox(el, text, isErr) {
+    const box = document.createElement('div');
+    box.className = 'sw-empty' + (isErr ? ' sw-err' : '');
+    box.textContent = text;
+    el.replaceChildren(box);
+  }
+  function chartState(el, d, emptyText) {
+    if (d.status === 'loading') { el.replaceChildren(); el.classList.add('dash-skeleton'); return false; }
+    el.classList.remove('dash-skeleton');
+    if (d.status === 'error') { emptyBox(el, '戰績資料沒有載入成功，請重新整理頁面。', true); return false; }
+    if (d.status !== 'ok') { el.replaceChildren(); return false; }
+    if (!d.data || !d.data.length) { emptyBox(el, emptyText || '十二月的第一筆戰績會在 12/2 中午出現。'); return false; }
+    return true;
+  }
+  function tip(el) {
+    const t = document.createElement('div'); t.className = 'sw-tip'; t.hidden = true; el.appendChild(t);
+    return {
+      show(lines, x, y) {
+        t.replaceChildren();
+        lines.forEach(([tag, text]) => { const n = document.createElement(tag); n.textContent = text; t.appendChild(n); if (tag === 'span') t.appendChild(document.createElement('br')); });
+        t.hidden = false;
+        const w = el.clientWidth, tw = t.offsetWidth;
+        t.style.left = Math.max(0, Math.min(w - tw, x - tw / 2)) + 'px';
+        t.style.top = Math.max(0, y - t.offsetHeight - 10) + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  }
+
+  // 逐筆走勢：把每天的逐筆資料接成一條線（新台幣）
+  function seriesDays() {
+    const d = dash.data('series');
+    if (d.status !== 'ok') return [];
+    const toArr = (v) => {
+      if (Array.isArray(v)) return v;
+      if (typeof v === 'string') { try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch { return []; } }
+      if (v && typeof v === 'object') return Object.keys(v).sort((a, b) => a - b).map((k) => v[k]);
+      return [];
+    };
+    return (d.data || []).map((r) => ({
+      date: String(r.date || r.id), rate: Number(r.rate) > 0 ? Number(r.rate) : null,
+      pts: toArr(r.pts), bonusPts: toArr(r.bonusPts),
+    })).filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.rate && r.pts.length >= 2)
+      .sort((a, b) => d3.ascending(a.date, b.date));
+  }
+
+  dash.draw('dayPick', (sel) => {
+    const days = seriesDays();
+    if (SW.pick && !days.some((r) => r.date === SW.pick)) SW.pick = '';
+    sel.replaceChildren(new Option('全月', ''), ...days.map((r) => new Option(SW.md(r.date), r.date)));
+    sel.value = SW.pick;
+    sel.disabled = !days.length;
+    sel.onchange = () => { SW.pick = sel.value; dash.draw('betChart'); };
+  });
+
+  dash.draw('betChart', (el) => {
+    const d = dash.data('series');
+    if (!chartState(el, d, '每天更新後，這裡會把每一注依時間畫出來。')) return;
+    const days = seriesDays().filter((r) => !SW.pick || r.date === SW.pick);
+    if (!days.length) { emptyBox(el, '沒有可畫的逐筆資料。'); return; }
+    const pts = [], bonusMarks = [];
+    let base = 0, n = 0;
+    const p = d3.utcParse('%Y-%m-%d');
+    for (const day of days) {
+      const t0 = +p(day.date);
+      const bsecs = [];
+      for (let i = 0; i + 1 < day.bonusPts.length; i += 2) bsecs.push({sec: SW.num(day.bonusPts[i]), amt: SW.num(day.bonusPts[i + 1]) * day.rate, used: false});
+      let last = 0;
+      for (let i = 0; i + 1 < day.pts.length; i += 2) {
+        const sec = SW.num(day.pts[i]);
+        const cum = SW.num(day.pts[i + 1]) * day.rate;
+        const b = bsecs.find((q) => !q.used && q.sec === sec && Math.abs((cum - last) - q.amt) < 1);
+        const pt = {t: new Date(t0 + sec * 1000), cum: base + cum, date: day.date, bonus: b ? b.amt : 0};
+        if (b) { b.used = true; bonusMarks.push(pt); } else { n += 1; }
+        pt.n = n;
+        pts.push(pt);
+        last = cum;
+      }
+      base += last;
+    }
+    const W = Math.max(280, el.clientWidth), H = 280, m = {top: 16, right: 16, bottom: 28, left: 64};
+    const single = !!SW.pick || days.length === 1;
+    const xDom = single ? d3.extent(pts, (q) => q.t) : [pts[0].t, pts[pts.length - 1].t];
+    if (+xDom[0] === +xDom[1]) xDom[1] = new Date(+xDom[0] + 60000);
+    const x = d3.scaleUtc().domain(xDom).range([m.left, W - m.right]);
+    const lo = Math.min(0, d3.min(pts, (q) => q.cum)), hi = Math.max(0, d3.max(pts, (q) => q.cum));
+    const y = d3.scaleLinear().domain(lo === hi ? [-1, 1] : [lo, hi]).nice(5).range([H - m.bottom, m.top]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', `逐筆累計損益，共 ${n} 注，最後 ${SW.ntd(pts[pts.length - 1].cum, true)}`);
+    svg.append('g').attr('transform', `translate(${m.left},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(SW.axisNtd))
+      .call((g) => g.select('.domain').remove());
+    const fmt = single ? d3.utcFormat('%H:%M') : d3.utcFormat('%-m/%-d');
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`)
+      .call(d3.axisBottom(x).ticks(W < 480 ? 4 : 7).tickFormat(fmt).tickSizeOuter(0));
+    svg.append('line').attr('x1', m.left).attr('x2', W - m.right).attr('y1', y(0)).attr('y2', y(0))
+      .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+    // 0 以上塗綠（賺）、0 以下塗紅（賠）
+    const uid = 'sw' + Math.random().toString(36).slice(2, 8);
+    const defs = svg.append('defs');
+    defs.append('clipPath').attr('id', uid + 'up').append('rect').attr('x', m.left).attr('width', W - m.left - m.right).attr('y', m.top).attr('height', Math.max(0, y(0) - m.top));
+    defs.append('clipPath').attr('id', uid + 'dn').append('rect').attr('x', m.left).attr('width', W - m.left - m.right).attr('y', y(0)).attr('height', Math.max(0, H - m.bottom - y(0)));
+    const area = d3.area().x((q) => x(q.t)).y0(y(0)).y1((q) => y(q.cum));
+    svg.append('path').datum(pts).attr('d', area).style('fill', 'var(--color-ok)').attr('fill-opacity', 0.18).attr('clip-path', `url(#${uid}up)`);
+    svg.append('path').datum(pts).attr('d', area).style('fill', 'var(--color-bad)').attr('fill-opacity', 0.18).attr('clip-path', `url(#${uid}dn)`);
+    const line = d3.line().x((q) => x(q.t)).y((q) => y(q.cum));
+    svg.append('path').datum(pts).attr('d', line).attr('fill', 'none').style('stroke', 'var(--color-ok)').attr('stroke-width', 1.5).attr('stroke-linejoin', 'round').attr('clip-path', `url(#${uid}up)`);
+    svg.append('path').datum(pts).attr('d', line).attr('fill', 'none').style('stroke', 'var(--color-bad)').attr('stroke-width', 1.5).attr('stroke-linejoin', 'round').attr('clip-path', `url(#${uid}dn)`);
+    const lastPt = pts[pts.length - 1];
+    const sideColor = (v) => v >= 0 ? 'var(--color-ok)' : 'var(--color-bad)';
+    svg.append('g').selectAll('path').data(bonusMarks).join('path')
+      .attr('transform', (q) => `translate(${x(q.t)},${y(q.cum)})`)
+      .attr('d', d3.symbol(d3.symbolDiamond, 64))
+      .style('fill', 'var(--color-warn)').style('stroke', 'var(--color-bg)').attr('stroke-width', 1.5);
+    svg.append('circle').attr('cx', x(lastPt.t)).attr('cy', y(lastPt.cum)).attr('r', 4).style('fill', sideColor(lastPt.cum));
+    const dot = svg.append('circle').attr('r', 4).style('fill', 'var(--color-fg)').style('stroke', 'var(--color-bg)').attr('stroke-width', 2).attr('visibility', 'hidden');
+    el.replaceChildren(svg.node());
+    const tp = tip(el);
+    const bis = d3.bisector((q) => q.t).center;
+    svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', W - m.left - m.right).attr('height', H - m.top - m.bottom).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const q = pts[bis(pts, x.invert(px))];
+        dot.attr('cx', x(q.t)).attr('cy', y(q.cum)).attr('visibility', 'visible');
+        const sx = el.clientWidth / W;
+        const what = q.bonus ? ['span', '獎金 ' + SW.ntd(q.bonus, true)] : ['span', '第 ' + d3.format(',')(q.n) + ' 注'];
+        tp.show([['b', SW.md(q.date) + ' ' + d3.utcFormat(q.bonus ? '%H:%M' : '%H:%M:%S')(q.t)], what, ['span', '累計 ' + SW.ntd(q.cum, true)]], x(q.t) * sx, y(q.cum) * sx);
+      })
+      .on('pointerleave', () => { tp.hide(); dot.attr('visibility', 'hidden'); });
+  });
+
+  dash.draw('cumChart', (el) => {
+    const d = dash.data('cumulative');
+    if (!chartState(el, d)) return;
+    const rows = d.data.map((r) => ({...r, t: d3.utcParse('%Y-%m-%d')(r.date)}));
+    const W = Math.max(280, el.clientWidth), H = 240, m = {top: 16, right: 16, bottom: 28, left: 64};
+    const [m0, m1] = SW.monthRange(rows);
+    const x = d3.scaleUtc().domain([m0, d3.utcDay.offset(m1, -1)]).range([m.left, W - m.right]);
+    const lo = Math.min(0, d3.min(rows, (r) => r.cum)), hi = Math.max(0, d3.max(rows, (r) => r.cum));
+    const y = d3.scaleLinear().domain(lo === hi ? [-1, 1] : [lo, hi]).nice(5).range([H - m.bottom, m.top]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', `每日累計損益，最新 ${SW.ntd(rows[rows.length - 1].cum, true)}`);
+    svg.append('g').attr('transform', `translate(${m.left},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(SW.axisNtd))
+      .call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`)
+      .call(d3.axisBottom(x).ticks(W < 480 ? 4 : 8).tickFormat(d3.utcFormat('%-m/%-d')).tickSizeOuter(0));
+    svg.append('line').attr('x1', m.left).attr('x2', W - m.right).attr('y1', y(0)).attr('y2', y(0))
+      .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+    svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2)
+      .attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.cum)));
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r.t)).attr('cy', (r) => y(r.cum)).attr('r', (r, i) => i === rows.length - 1 ? 4.5 : 3)
+      .style('fill', dash.colors[0]);
+    el.replaceChildren(svg.node());
+    const tp = tip(el);
+    svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', W - m.left - m.right).attr('height', H - m.top - m.bottom).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const r = d3.least(rows, (q) => Math.abs(x(q.t) - px));
+        const sx = el.clientWidth / W;
+        tp.show([['b', SW.md(r.date)], ['span', '當天 ' + SW.ntd(r.net, true)], ['span', '累計 ' + SW.ntd(r.cum, true)]], x(r.t) * sx, y(r.cum) * sx);
+      }).on('pointerleave', () => tp.hide());
+  });
+
+  dash.draw('dayChart', (el) => {
+    const d = dash.data('days');
+    if (!chartState(el, d)) return;
+    const rows = SW.clean(d.data).filter((r) => r.rate).map((r) => ({...r, t: d3.utcParse('%Y-%m-%d')(r.date)}));
+    if (!rows.length) { emptyBox(el, '十二月的第一筆戰績會在 12/2 中午出現。'); return; }
+    const W = Math.max(280, el.clientWidth), H = 220, m = {top: 16, right: 16, bottom: 28, left: 64};
+    const days = d3.utcDay.range(...SW.monthRange(rows));
+    const x = d3.scaleBand().domain(days.map((t) => +t)).range([m.left, W - m.right]).padding(0.25);
+    const ext = d3.extent([0, ...rows.map((r) => r.net)]);
+    const y = d3.scaleLinear().domain(ext[0] === ext[1] ? [-1, 1] : ext).nice(5).range([H - m.bottom, m.top]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', `每日損益，共 ${rows.length} 天`);
+    svg.append('g').attr('transform', `translate(${m.left},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(SW.axisNtd))
+      .call((g) => g.select('.domain').remove());
+    const tickDays = days.filter((t, i) => i % (W < 480 ? 7 : 3) === 0).map((t) => +t);
+    svg.append('g').attr('transform', `translate(0,${H - m.bottom})`)
+      .call(d3.axisBottom(x).tickValues(tickDays).tickFormat((v) => d3.utcFormat('%-m/%-d')(new Date(v))).tickSizeOuter(0));
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(+r.t)).attr('width', x.bandwidth())
+      .attr('y', (r) => y(Math.max(0, r.net))).attr('height', (r) => Math.max(1, Math.abs(y(r.net) - y(0))))
+      .style('fill', (r) => r.net >= 0 ? 'var(--color-ok)' : 'var(--color-bad)').attr('rx', 1.5);
+    svg.append('line').attr('x1', m.left).attr('x2', W - m.right).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+    el.replaceChildren(svg.node());
+    const tp = tip(el);
+    svg.selectAll('rect').on('pointerenter', (ev, r) => {
+      const sx = el.clientWidth / W;
+      tp.show([['b', SW.md(r.date)], ['span', '總損益 ' + SW.ntd(r.net, true)], ['span', '投注 ' + SW.ntd(r.betNet, true) + '・獎金 ' + SW.ntd(r.bonus, true)], ['span', '出發 ' + SW.ntd(r.wager) + '・' + d3.format(',')(r.bets) + ' 筆']],
+        (x(+r.t) + x.bandwidth() / 2) * sx, y(Math.max(0, r.net)) * sx);
+    }).on('pointerleave', () => tp.hide());
+  });
+
+  dash.draw('gameRows', (tb) => {
+    const d = dash.data('gameStats');
+    const msg = (text, err) => {
+      const tr = document.createElement('tr'), td = document.createElement('td');
+      td.colSpan = 7; td.className = 'sw-empty-cell' + (err ? ' sw-err' : ''); td.textContent = text; tr.appendChild(td); tb.replaceChildren(tr);
+    };
+    if (d.status === 'loading') return msg('載入中…');
+    if (d.status === 'error') return msg('遊戲統計沒有載入成功，請重新整理頁面。', true);
+    if (d.status !== 'ok') return tb.replaceChildren();
+    const rows = d.data || [];
+    if (!rows.length) return msg('每天更新後，這裡會列出各遊戲的 RTP。');
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.game;
+      const cells = [r.game, d3.format(',')(r.bets), SW.ntd(r.wager), SW.ntd(r.payout), SW.ntd(r.net, true), r.rtp == null ? '—' : d3.format('.1%')(r.rtp), r.provider || '—'];
+      cells.forEach((c, i) => {
+        const td = document.createElement('td'); td.textContent = c;
+        if (i === 4) SW.tone(td, r.net);
+        if (i === 5 && r.rtp != null) SW.tone(td, r.rtp - 1);
+        tr.appendChild(td);
+      });
+      return tr;
+    }));
+  });
+
+  dash.draw('rows', (tb) => {
+    const d = dash.data('days');
+    const msg = (text, err) => {
+      const tr = document.createElement('tr'), td = document.createElement('td');
+      td.colSpan = 10; td.className = 'sw-empty-cell' + (err ? ' sw-err' : ''); td.textContent = text; tr.appendChild(td); tb.replaceChildren(tr);
+    };
+    if (d.status === 'loading') return msg('載入中…');
+    if (d.status === 'error') return msg('戰績資料沒有載入成功，請重新整理頁面。', true);
+    if (d.status !== 'ok') return tb.replaceChildren();
+    const rows = SW.clean(d.data).reverse();
+    if (!rows.length) return msg('還沒有戰績。每天中午 12:30 會自動加上前一天的結果。');
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      const ret = r.wager ? r.betNet / r.wager : null;
+      const cells = [SW.md(r.date), d3.format(',')(r.bets), SW.ntd(r.wager), SW.ntd(r.payout), SW.ntd(r.betNet, true), SW.ntd(r.bonus, true), SW.ntd(r.net, true), SW.pct(ret), r.rate ? d3.format('.2f')(r.rate) : '—', r.topGame || '—'];
+      const toneOf = [null, null, null, null, r.betNet, r.bonus, r.net, r.betNet];
+      cells.forEach((c, i) => {
+        const td = document.createElement('td'); td.textContent = c;
+        if (toneOf[i] != null) SW.tone(td, toneOf[i]);
+        tr.appendChild(td);
+      });
+      return tr;
+    }));
+  });
+</script>
+
+<script>
+  (() => {
+    const KEY = 'slot-pw';
+    const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+    let encP = null;
+    const getEnc = () => encP || (encP = fetch('data.enc.json?t=' + Date.now(), {cache: 'no-store'}).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }));
+    async function decrypt(pw) {
+      const enc = await getEnc();
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+      const buf = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(enc.iv)}, key, b64(enc.ct));
+      return JSON.parse(new TextDecoder().decode(buf));
+    }
+    const $ = (id) => document.getElementById(id);
+    function show(j) {
+      dash.load(j);
+      $('lock').hidden = true; $('page').hidden = false;
+      const u = $('sw-updated');
+      if (u && j.updated) u.textContent = '最後更新：' + new Date(j.updated).toLocaleString('zh-TW', {timeZone: 'Asia/Taipei', hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'});
+      dash.redraw();
+    }
+    async function tryPw(pw, remember) {
+      $('lock-btn').disabled = true; $('lock-msg').textContent = '';
+      try {
+        const j = await decrypt(pw);
+        try { if (remember) localStorage.setItem(KEY, pw); else localStorage.removeItem(KEY); } catch {}
+        show(j);
+      } catch (e) {
+        try { localStorage.removeItem(KEY); } catch {}
+        $('lock-msg').textContent = e instanceof DOMException && e.name === 'OperationError' ? '密碼錯誤，請再試一次。' : '資料載入失敗，請重新整理頁面。';
+        console.error(e);
+      } finally { $('lock-btn').disabled = false; }
+    }
+    $('lock-form').addEventListener('submit', (ev) => { ev.preventDefault(); tryPw($('lock-pw').value, $('lock-remember').checked); });
+    let saved = null; try { saved = localStorage.getItem(KEY); } catch {}
+    if (saved) tryPw(saved, true);
+    let w = window.innerWidth, timer;
+    window.addEventListener('resize', () => { if (window.innerWidth === w) return; w = window.innerWidth; clearTimeout(timer); timer = setTimeout(() => { if (!$('page').hidden) dash.redraw(); }, 150); });
+  })();
+</script>
+</div>
+</body>
+</html>
