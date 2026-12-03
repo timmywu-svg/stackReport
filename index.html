@@ -153,12 +153,12 @@
       <span class="sw-tile-note"><span data-draw="tBonusN" data-source="summary" data-field="bonusCount" data-row="0">—</span> 筆（返水、Reload、贈券等）</span>
     </div>
     <div class="sw-tile" id="tile-wager">
-      <span class="sw-tile-label">總出發金額</span>
+      <span class="sw-tile-label">總投注</span>
       <span class="sw-tile-value dash-skeleton" data-draw="tWager" data-source="summary" data-field="wager" data-row="0">—</span>
       <span class="sw-tile-note"><span data-draw="tBets" data-source="summary" data-field="bets" data-row="0">—</span> 筆投注・投注報酬率 <span data-draw="tRet" data-source="summary" data-field="ret" data-row="0">—</span></span>
     </div>
     <div class="sw-tile" id="tile-payout">
-      <span class="sw-tile-label">總結算金額</span>
+      <span class="sw-tile-label">總贏分</span>
       <span class="sw-tile-value dash-skeleton" data-draw="tPayout" data-source="summary" data-field="payout" data-row="0">—</span>
       <span class="sw-tile-note">出賽 <span data-draw="tDays" data-source="summary" data-field="days" data-row="0">—</span> 天，贏 <span data-draw="tWins" data-source="summary" data-field="wins" data-row="0">—</span> 天</span>
     </div>
@@ -199,15 +199,15 @@
 
   <section class="sw-section" id="games">
     <h2 class="sw-h2">各遊戲 RTP</h2>
-    <p class="sw-sub">本月累計，依出發金額排序。RTP = 結算 ÷ 出發，超過 100% 代表這個遊戲目前是賺的</p>
+    <p class="sw-sub">本月累計，依總投注排序。RTP = 總贏分 ÷ 總投注，超過 100% 代表這個遊戲目前是賺的</p>
     <div class="sw-table-wrap">
       <table class="sw-table" data-source="gameStats" data-row-key="game">
         <thead>
           <tr>
             <th data-field="game">遊戲</th>
             <th data-field="bets">投注筆數</th>
-            <th data-field="wager">出發金額</th>
-            <th data-field="payout">結算金額</th>
+            <th data-field="wager">總投注</th>
+            <th data-field="payout">總贏分</th>
             <th data-field="net">損益</th>
             <th data-field="rtp">RTP</th>
             <th data-field="provider">供應商</th>
@@ -226,8 +226,8 @@
           <tr>
             <th data-field="date">日期</th>
             <th data-field="bets">投注筆數</th>
-            <th data-source="daysNtd" data-field="wager">出發金額</th>
-            <th data-source="daysNtd" data-field="payout">結算金額</th>
+            <th data-source="daysNtd" data-field="wager">總投注</th>
+            <th data-source="daysNtd" data-field="payout">總贏分</th>
             <th data-source="daysNtd" data-field="betNet">投注損益</th>
             <th data-source="daysNtd" data-field="bonus">獎金</th>
             <th data-source="daysNtd" data-field="net">總損益</th>
@@ -246,11 +246,11 @@
     <ul>
       <li>資料來源是 Stake「我的投注 → 檔案庫」的投注封存檔，不含存提款。</li>
       <li>一天以台灣時間午夜切日。Stake 的封存隔天才產生，所以每天中午更新的是前一天的結果。</li>
-      <li>出發金額是當天所有下注的總額（流水），結算金額是當天總派彩，投注損益 = 結算 − 出發，投注報酬率 = 投注損益 ÷ 出發。</li>
+      <li>總投注是當天所有下注的總額（流水），總贏分是當天總派彩，投注損益 = 總贏分 − 總投注，投注報酬率 = 投注損益 ÷ 總投注。</li>
       <li>獎金取自 Stake「交易紀錄 → 獎金」，包含返水、Reload 獎勵、贈券、手動發放等；DOGE 獎金用當天下注的平均幣價換成美元。總損益 = 投注損益 + 獎金。</li>
       <li>原始下注以 DOGE 為主，每一筆先用下注當下的幣價換成美元，再用當天的美元兌新台幣匯率（國際中間價）換成新台幣。每天用的匯率列在明細表。</li>
       <li>逐筆走勢的每一個點是一注，高度是到那一注為止的累計損益。</li>
-      <li>主要遊戲是當天出發金額最高的遊戲。</li>
+      <li>主要遊戲是當天總投注最高的遊戲。</li>
     </ul>
   </details>
 </div>
@@ -292,7 +292,7 @@
 
   dash.calc('summary', {
     title: '本月總計（新台幣）',
-    description: '把每日戰績換成新台幣後加總：出賽天數、筆數、出發、結算、淨損益、報酬率，以及單日最佳與最差。',
+    description: '把每日戰績換成新台幣後加總：出賽天數、筆數、總投注、總贏分、淨損益、報酬率，以及單日最佳與最差。',
     inputs: ['days'],
     fn: (days) => {
       const rows = SW.clean(days).filter((r) => r.rate);
@@ -313,7 +313,7 @@
 
   dash.calc('daysNtd', {
     title: '每日戰績（新台幣）',
-    description: '每天的出發、結算、損益乘上當天的美元兌新台幣匯率，四捨五入到元；報酬率 = 損益 ÷ 出發。',
+    description: '每天的總投注、總贏分、損益乘上當天的美元兌新台幣匯率，四捨五入到元；報酬率 = 損益 ÷ 總投注。',
     inputs: ['days'],
     fn: (days) => SW.clean(days).filter((r) => r.rate).map((r) => ({
       id: r.id, date: r.date,
@@ -324,7 +324,7 @@
 
   dash.calc('gameStats', {
     title: '各遊戲本月統計（新台幣）',
-    description: '把每天各遊戲的出發、結算乘上當天匯率換成新台幣後，依遊戲加總；RTP = 結算 ÷ 出發。',
+    description: '把每天各遊戲的總投注、總贏分乘上當天匯率換成新台幣後，依遊戲加總；RTP = 總贏分 ÷ 總投注。',
     inputs: ['games'],
     fn: (games) => {
       const toArr = (v) => {
@@ -589,7 +589,7 @@
     const tp = tip(el);
     svg.selectAll('rect').on('pointerenter', (ev, r) => {
       const sx = el.clientWidth / W;
-      tp.show([['b', SW.md(r.date)], ['span', '總損益 ' + SW.ntd(r.net, true)], ['span', '投注 ' + SW.ntd(r.betNet, true) + '・獎金 ' + SW.ntd(r.bonus, true)], ['span', '出發 ' + SW.ntd(r.wager) + '・' + d3.format(',')(r.bets) + ' 筆']],
+      tp.show([['b', SW.md(r.date)], ['span', '總損益 ' + SW.ntd(r.net, true)], ['span', '投注 ' + SW.ntd(r.betNet, true) + '・獎金 ' + SW.ntd(r.bonus, true)], ['span', '總投注 ' + SW.ntd(r.wager) + '・' + d3.format(',')(r.bets) + ' 筆']],
         (x(+r.t) + x.bandwidth() / 2) * sx, y(Math.max(0, r.net)) * sx);
     }).on('pointerleave', () => tp.hide());
   });
