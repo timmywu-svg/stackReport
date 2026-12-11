@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>六福村 12/27 行程規劃與優惠整理</title>
+<meta name="claude:search" content="六福村主題樂園的個人行程規劃頁面，整理 12/27（日，耶誕連假最後一天）當天的現場購票優惠、票價與資格條件，並附園區四大主題區（阿拉伯皇宮、南太平洋、美國大西部、非洲部落）的設施配置示意圖與一日遊建議路線。非官方整理，資料來源為六福村官網。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#f6f1e7; --card:#fffdf8; --ink:#2a2017; --muted:#7a6a55;
+    --line:#e7dcc8; --accent:#c6461f; --accent2:#1f7a5a; --gold:#c9972b;
+    --shadow:0 2px 10px rgba(80,55,20,.08), 0 10px 30px rgba(80,55,20,.06);
+    --west:#b9793b; --pacific:#2b8ca6; --arab:#8a5bc2; --africa:#5a8f3c;
+    --chip:#f0e7d4;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#17130d; --card:#211a12; --ink:#f0e7d6; --muted:#b2a287;
+      --line:#352a1d; --accent:#ef7a4e; --accent2:#4cc39a; --gold:#e0b84e;
+      --shadow:0 2px 10px rgba(0,0,0,.4),0 12px 30px rgba(0,0,0,.35);
+      --west:#cf8c4c; --pacific:#45a7c1; --arab:#a278d6; --africa:#73a855;
+      --chip:#2c2318;}
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:0 18px 70px}
+  /* HERO */
+  .hero{background:linear-gradient(135deg,#c6461f,#c9972b);color:#fff;
+    border-radius:0 0 26px 26px;padding:34px 22px 30px;text-align:center;
+    box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 80% -10%,rgba(255,255,255,.25),transparent 55%);pointer-events:none}
+  .hero h1{margin:0 0 6px;font-size:clamp(22px,5vw,32px);letter-spacing:.5px}
+  .hero p{margin:4px 0 0;opacity:.95;font-size:14px}
+  .tag{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);
+    padding:3px 12px;border-radius:999px;font-size:12px;margin-top:12px}
+  .src{font-size:12px;opacity:.9;margin-top:10px}
+  .src a{color:#fff;text-decoration:underline}
+  /* NAV */
+  nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0 6px}
+  nav a{font-size:13px;text-decoration:none;color:var(--ink);background:var(--card);
+    border:1px solid var(--line);padding:6px 13px;border-radius:999px;box-shadow:var(--shadow)}
+  nav a:hover{border-color:var(--accent);color:var(--accent)}
+  section{margin-top:30px}
+  h2{font-size:clamp(18px,4vw,23px);margin:0 0 4px;display:flex;align-items:center;gap:9px}
+  h2 .dot{width:11px;height:11px;border-radius:3px;background:var(--accent)}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+  /* DAY BANNER */
+  .daybanner{background:linear-gradient(135deg,var(--accent),var(--gold));color:#fff;
+    border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);display:flex;
+    align-items:center;gap:16px;flex-wrap:wrap}
+  .daybanner .big{font-size:30px;font-weight:800;line-height:1;white-space:nowrap}
+  .daybanner .big small{display:block;font-size:13px;font-weight:600;opacity:.9;margin-top:4px}
+  .daybanner .txt{font-size:13.5px;flex:1;min-width:200px}
+  .daybanner .txt b{background:rgba(255,255,255,.25);padding:1px 6px;border-radius:5px}
+  .hoursbar{margin-top:12px;background:var(--chip);border:1px solid var(--line);border-radius:12px;
+    padding:12px 16px;font-size:14px;text-align:center;line-height:1.6}
+  .hoursbar b{color:var(--accent)}
+  .hoursbar .no{display:inline-block;background:rgba(198,70,31,.12);color:var(--accent);
+    border-radius:6px;padding:1px 8px;font-weight:700;margin-left:4px}
+  /* PROMO CARDS */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}
+  .promo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;
+    box-shadow:var(--shadow);position:relative}
+  .promo .nm{font-weight:800;font-size:15.5px;margin:0 0 2px;padding-right:58px}
+  .price{font-size:23px;font-weight:800;color:var(--accent);line-height:1.1}
+  .price small{font-size:12px;color:var(--muted);font-weight:600}
+  .badge{position:absolute;top:13px;right:13px;font-size:11px;font-weight:700;
+    padding:3px 9px;border-radius:999px}
+  .b-star{background:rgba(201,151,43,.2);color:var(--gold)}
+  .b-xmas{background:rgba(198,70,31,.15);color:var(--accent)}
+  .meta{list-style:none;margin:11px 0 0;padding:0;font-size:12.8px;color:var(--ink)}
+  .meta li{display:flex;gap:7px;margin:5px 0;align-items:flex-start}
+  .meta li span{color:var(--muted);flex:0 0 42px}
+  .note{color:var(--muted);font-size:11.5px;margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+  /* SHOWS */
+  .shows{display:flex;flex-direction:column;gap:12px}
+  .showcard{display:flex;gap:14px;align-items:stretch;background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow)}
+  .showcard.key{border-color:var(--accent);
+    background:linear-gradient(135deg,rgba(198,70,31,.08),rgba(201,151,43,.05))}
+  .showcard .time{flex:0 0 68px;font-size:22px;font-weight:800;color:var(--accent);
+    display:flex;flex-direction:column;justify-content:center;line-height:1;text-align:center;
+    border-right:1px solid var(--line);padding-right:12px}
+  .showcard .time small{font-size:10px;font-weight:600;color:var(--muted);margin-top:4px}
+  .showcard.soft .time{color:var(--muted);font-size:14px}
+  .showcard .sh{font-weight:800;font-size:15px;margin-bottom:2px}
+  .showcard .warn{font-size:11.5px;font-weight:700;color:var(--accent);
+    background:rgba(198,70,31,.12);padding:1px 7px;border-radius:6px;margin-left:4px}
+  .showcard p{margin:0;font-size:12.8px;color:var(--muted)}
+  /* MAP */
+  .maplegend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+  .maplegend span{display:inline-flex;align-items:center;gap:6px}
+  .lg{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .map{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:620px){.map{grid-template-columns:1fr}}
+  .zone{border-radius:16px;padding:15px 16px;color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .zone::after{content:"";position:absolute;right:-20px;top:-20px;width:110px;height:110px;
+    border-radius:50%;background:rgba(255,255,255,.14)}
+  .zone h3{margin:0 0 2px;font-size:17px;position:relative}
+  .zone .zsub{font-size:11.5px;opacity:.9;margin:0 0 10px;position:relative}
+  .rides{display:flex;flex-wrap:wrap;gap:6px;position:relative}
+  .ride{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);
+    padding:4px 9px;border-radius:999px;font-size:12px;backdrop-filter:blur(2px)}
+  .ride.hot{background:rgba(0,0,0,.25);font-weight:700}
+  .ride.dead{opacity:.55;text-decoration:line-through}
+  .z-west{background:linear-gradient(135deg,var(--west),#8a5522)}
+  .z-pacific{background:linear-gradient(135deg,var(--pacific),#176b80)}
+  .z-arab{background:linear-gradient(135deg,var(--arab),#5f37a0)}
+  .z-africa{background:linear-gradient(135deg,var(--africa),#3e6b26)}
+  .entrance{grid-column:1/-1;text-align:center;background:var(--card);border:1px dashed var(--line);
+    border-radius:14px;padding:10px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
+  .entrance b{color:var(--accent)}
+  .animalbar{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:12px 15px;box-shadow:var(--shadow);font-size:13px}
+  .animalbar b{color:var(--africa)}
+  /* ITINERARY */
+  .timeline{position:relative;margin-top:8px;padding-left:26px}
+  .timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;
+    background:linear-gradient(var(--accent),var(--gold))}
+  .step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:12px 15px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .step::before{content:"";position:absolute;left:-22px;top:17px;width:11px;height:11px;border-radius:50%;
+    background:var(--accent);border:2px solid var(--bg)}
+  .step .t{font-weight:800;color:var(--accent);font-size:13px}
+  .step .h{font-weight:700;margin:1px 0 3px;font-size:15px}
+  .step p{margin:0;font-size:13px;color:var(--muted)}
+  /* TABLE */
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card);min-width:520px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--chip);font-weight:700;position:sticky;top:0}
+  td:nth-child(2){font-weight:800;color:var(--accent);white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  /* LAZY PACK */
+  .lazy{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .lz{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+  .lz h3{margin:0 0 8px;font-size:15.5px}
+  .lz ul{margin:0;padding-left:18px;font-size:13px}
+  .lz li{margin:4px 0}
+  .lz.hl{border-color:var(--accent);background:linear-gradient(135deg,rgba(198,70,31,.07),rgba(201,151,43,.05))}
+  /* ALL-DAY TILES */
+  .allday{margin-top:18px}
+  .ad-head{font-weight:800;font-size:16px;margin:0 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .ad-head span{font-size:12px;font-weight:500;color:var(--muted)}
+  .ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media(max-width:620px){.ad-grid{grid-template-columns:1fr}}
+  .ad{--c:var(--accent);display:flex;gap:13px;background:var(--card);border:1px solid var(--line);
+    border-left:4px solid var(--c);border-radius:14px;padding:14px 15px;box-shadow:var(--shadow)}
+  .ad-photo{--c:var(--gold)} .ad-stamp{--c:var(--accent)} .ad-shop{--c:var(--arab)} .ad-food{--c:var(--africa)}
+  .ad-ic{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;
+    background:var(--chip);background:color-mix(in srgb,var(--c) 16%,transparent)}
+  .ad-body{min-width:0;flex:1}
+  .ad-t{font-weight:800;font-size:15px;margin-bottom:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ad-t em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--c);padding:1px 8px;border-radius:999px}
+  .ad-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;
+    padding:6px 0;border-bottom:1px dashed var(--line)}
+  .ad-row:last-child{border-bottom:0}
+  .ad-row span{color:var(--muted);font-size:12px;text-align:right}
+  .ad-body p{margin:6px 0 0;font-size:12.8px;color:var(--muted)}
+  .ad-body p.ad-warn{color:var(--accent);font-weight:600}
+  .ad-flow{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+  .ad-flow span{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;
+    background:var(--chip);background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .ad-flow i{font-style:normal;color:var(--muted);font-size:12px}
+  .ad-big{font-size:26px;font-weight:800;color:var(--c);line-height:1.15}
+  .ad-big small{font-size:14px;color:var(--ink);font-weight:700;margin-left:8px}
+  table.tt td:first-child{font-weight:800;color:var(--accent);white-space:nowrap}
+  table.tt td:nth-child(2){font-weight:700;color:var(--ink);white-space:normal}
+  table.tt tr.key td{background:rgba(198,70,31,.08)}
+  table.tt tr.sys td,table.tt tr.sys td:nth-child(2){color:var(--muted);font-weight:600}
+  sup.s{font-size:10px;color:var(--muted);margin-left:2px}
+  sup.s a{color:var(--muted);text-decoration:none}
+  .srclist{margin-top:14px;font-size:12.5px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:12px 16px 12px 34px;box-shadow:var(--shadow)}
+  .srclist li{margin:4px 0}
+  .srclist a{color:var(--accent)}
+  .srclist .x{color:var(--muted)}
+  /* RIDE PHOTO VIEWER */
+  .ride.has-photo{cursor:pointer;transition:transform .12s,background .12s}
+  .ride.has-photo:hover,.ride.has-photo:focus-visible{background:rgba(255,255,255,.38);transform:translateY(-1px);outline:none}
+  .ride.has-photo::after{content:" 📷";font-size:10px;opacity:.75}
+  .lb{position:fixed;inset:0;z-index:50;background:rgba(20,14,8,.72);display:flex;align-items:center;
+    justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+  .lb[hidden]{display:none}
+  .lb-box{background:var(--card);color:var(--ink);border-radius:18px;overflow:hidden;width:min(720px,100%);
+    max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.45);position:relative}
+  .lb-x{position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;
+    background:rgba(0,0,0,.55);color:#fff;font-size:17px;cursor:pointer}
+  .lb-imgwrap{position:relative;background:#1d1610;aspect-ratio:4/3;max-height:62vh;width:100%;
+    display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
+  .lb-imgwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .2s}
+  .lb-imgwrap.loading img{opacity:0}
+  .lb-imgwrap.loading::before{content:"照片載入中…";position:absolute;color:#d9c9ad;font-size:13px}
+  .lb-fail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;
+    color:#e8dcc6;font-size:13.5px;line-height:1.6}
+  .lb-fail[hidden]{display:none}
+  .lb-info{padding:14px 18px 16px}
+  .lb-zone{font-size:12px;font-weight:700;color:var(--muted)}
+  .lb-title{font-size:21px;font-weight:800;margin:2px 0 12px}
+  .lb-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .lb-nav button,.lb-nav a{font-family:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:8px 14px;
+    border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;text-decoration:none}
+  .lb-nav a{background:var(--accent);border-color:var(--accent);color:#fff;margin:0 auto}
+  .lb-credit{font-size:11px;color:var(--muted);margin-top:10px;text-align:center}
+  footer{margin-top:40px;text-align:center;color:var(--muted);font-size:12px;
+    border-top:1px solid var(--line);padding-top:20px}
+  footer a{color:var(--accent)}
+  .disc{background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:12px 15px;
+    font-size:12px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>🎡 六福村 12/27 行程規劃</h1>
+  <p>現場購票優惠 · 票價資格 · 園區設施示意圖 · 一日遊建議</p>
+  <span class="tag">個人整理 · 非官方頁面</span>
+  <div class="src">資料來源：六福村官網
+    <a href="https://www.leofoovillage.com.tw/Infos/News/onsitesales" target="_blank" rel="noopener">現場優惠公告</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav>
+    <a href="#shows">🕘 當天時間表</a>
+    <a href="#plan">🧭 一日行程</a>
+    <a href="#map">🗺️ 園區示意圖</a>
+    <a href="#table">📊 完整票價表</a>
+  </nav>
+
+  <!-- SHOWS -->
+  <section id="shows">
+    <h2><span class="dot"></span>12/27 當天時間表</h2>
+    <p class="sub">12/27（日）是耶誕連假最後一天，以下依時間排列。遇到下雨，遊行可能取消。</p>
+    <div class="tablewrap">
+      <table class="tt">
+        <thead><tr><th>時間</th><th>活動</th><th>地點</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr class="sys"><td>09:00</td><td>開園</td><td>—</td><td>假日比平日早半小時開</td></tr>
+          <tr><td>10:30–11:30</td><td>🎅 耶誕小屋：見耶誕老人</td><td>中央魔術廣場</td><td>假日第一場，<b>12/27 是最後一天</b></td></tr>
+          <tr><td>12:30</td><td>🎭《魔法星光饗宴》耶誕秀</td><td>牛排館</td><td>只有假日有，可以邊吃午餐邊看</td></tr>
+          <tr class="key"><td>14:00</td><td>🎄《從夢幻到璀璨》耶誕遊行</td><td>美國大西部主街道</td><td>當天最大的活動，有耶誕老人、耶誕精靈、馴鹿和<b>飄雪效果</b>，建議 13:40 先去等</td></tr>
+          <tr><td>15:00–16:00</td><td>🎅 耶誕小屋：見耶誕老人</td><td>中央魔術廣場</td><td>假日第二場，早上沒見到可以這時候去</td></tr>
+          <tr class="sys"><td>17:00</td><td>其他區開始關閉</td><td>—</td><td>之後<b>只剩美國大西部開放</b></td></tr>
+          <tr><td>17:30</td><td>✨ 耶誕歡樂時刻</td><td>美國大西部主街道</td><td>跟哈比哈妮互動拍照（官網資料，新聞沒有提到）</td></tr>
+          <tr class="sys"><td>約 18:00</td><td>閉園</td><td>—</td><td>有一篇報導寫到 19:30，建議用 18:00 來排</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="allday">
+      <div class="ad-head">📍 整天都可以做 <span>不限時段，逛到哪做到哪</span></div>
+      <div class="ad-grid">
+        <div class="ad ad-photo">
+          <div class="ad-ic">📸</div>
+          <div class="ad-body">
+            <div class="ad-t">打卡拍照</div>
+            <div class="ad-row"><b>12 米 SNOOPY 耶誕樹</b><span>中央魔術廣場</span></div>
+            <div class="ad-row"><b>3 米歐拉夫</b><span>SNOOPY Café 門口</span></div>
+          </div>
+        </div>
+        <div class="ad ad-stamp">
+          <div class="ad-ic">🎁</div>
+          <div class="ad-body">
+            <div class="ad-t">集章換 SNOOPY 杯墊 <em>限量 400 個</em></div>
+            <div class="ad-flow"><span>消費換明信片</span><i>→</i><span>蓋滿 5 章</span><i>→</i><span>臉書打卡</span><i>→</i><span>快閃店兌換</span></div>
+            <p class="ad-warn">⚠ 到 12/27 可能已換完，進園先問快閃店</p>
+          </div>
+        </div>
+        <div class="ad ad-shop">
+          <div class="ad-ic">🛍️</div>
+          <div class="ad-body">
+            <div class="ad-t">耶誕限定周邊</div>
+            <div class="ad-big">9 款<small>$390–$980</small></div>
+            <p>史努比主題商店、快閃店</p>
+          </div>
+        </div>
+        <div class="ad ad-food">
+          <div class="ad-ic">🍔</div>
+          <div class="ad-body">
+            <div class="ad-t">耶誕限定美食</div>
+            <div class="ad-row"><b>耶誕戰斧盛宴</b><span>牛排館</span></div>
+            <div class="ad-row"><b>萌萌馴鹿堡</b><span>史努比主題漢堡店</span></div>
+            <div class="ad-row"><b>XL 脆雞潛艇堡</b><span>SNOOPY Café</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DAY BANNER -->
+  <section id="day">
+    <div class="daybanner">
+      <div class="big">12/27<small>星期日</small></div>
+      <div class="txt">這天是<b>耶誕連假最後一天</b>，優惠最多的一天 — 除了長期優惠，還有 3 檔連假限定專案（變裝 $599、親子 $999、桃竹鄉親 $499）只到今天。穿耶誕紅／綠還能用 SNOOPY $749 並領限量票卡。</div>
+    </div>
+    <div class="hoursbar">🕘 <b>耶誕祭假日</b>營業約 <b>09:00–18:00</b>（平日 09:30–17:00）—— 檔期假日延長，但 <b>17:00 後僅開放美國大西部區</b>（遊行、耶誕秀都在這）<span class="no">閉園各家寫 18:00–19:30，以現場為準</span></div>
+  </section>
+
+  <!-- ITINERARY -->
+  <section id="plan">
+    <h2><span class="dot"></span>12/27 一日遊建議路線</h2>
+    <p class="sub">12/27 為<b>耶誕祭假日</b>，營業延長約 <b>09:00–18:00</b>（平日 09:30–17:00），<b>17:00 後僅開放美國大西部區</b>。閉園時間各來源 18:00–19:30 不一，以現場為準。</p>
+    <div class="timeline">
+      <div class="step"><div class="t">09:00 開園</div><div class="h">入園直奔人氣設施</div><p>避開排隊潮，先玩 <b>笑傲飛鷹、大怒神、西部瘋狂列車</b> 這類熱門刺激設施。</p></div>
+      <div class="step"><div class="t">10:30</div><div class="h">🎅 耶誕小屋見耶誕老人</div><p>到 <b>中央魔術廣場</b> 參加 10:30–11:30 場（12/27 是最後一天）。同一個廣場就有 <b>12 米 SNOOPY 耶誕樹</b>，順便拍照。沒趕上的話，下午還有 15:00–16:00 場。</p></div>
+      <div class="step"><div class="t">11:30</div><div class="h">美國大西部一帶</div><p>大峽谷急流泛舟（會濕，建議中午前後太陽較大時玩）、採礦車、怨靈礦坑、墓碑鎮 VR。</p></div>
+      <div class="step"><div class="t">12:30</div><div class="h">午餐 ＋ 南太平洋</div><p>想看表演可在 <b>牛排館</b> 用餐、順看 12:30《魔法星光饗宴》耶誕秀。之後玩大海嘯、火山歷險、大海盜、搖滾蒸氣船。</p></div>
+      <div class="step"><div class="t">14:00 ★必看</div><div class="h">耶誕遊行《從夢幻到璀璨》</div><p>美國大西部主街道登場。13:40 先從南太平洋走回主街道卡位，看完遊行再續玩。</p></div>
+      <div class="step"><div class="t">15:00</div><div class="h">非洲部落看動物</div><p>搭 <b>猛獸區巴士</b> 近距離看獅子、老虎等猛獸，再逛動物展示區、狐獴體驗、親親園區。</p></div>
+      <div class="step"><div class="t">16:00</div><div class="h">阿拉伯皇宮收尾</div><p>風火輪、魔宮奪寶等室內／親子設施，離入口近，玩完順勢往出口。</p></div>
+      <div class="step"><div class="t">16:30</div><div class="h">收尾別區＋回美國大西部</div><p>17:00 後南太平洋、非洲部落、阿拉伯皇宮陸續關閉、<b>只剩美國大西部開放</b>，先把別區玩完、拍完耶誕佈置，往主街道集中。別忘了領 SNOOPY 限量票卡（若用 $749 方案）。</p></div>
+      <div class="step"><div class="t">17:30</div><div class="h">耶誕歡樂時刻 ＆ 夜間時段</div><p>主街道看《耶誕歡樂時刻》、和哈比哈妮互動拍照，趁人潮少再衝幾趟美國大西部的設施（笑傲飛鷹、西部瘋狂列車等）。</p></div>
+      <div class="step"><div class="t">約 18:00 閉園</div><div class="h">離園</div><p>耶誕祭假日約 18:00 閉園（部分來源寫更晚），以現場廣播為準。</p></div>
+    </div>
+    <div class="disc">🌙 <b>關於晚上：</b>12/27 是耶誕祭假日，<b>有延長營業</b>——約 <b>09:00–18:00</b>（各來源 18:00–19:30 不一），但 <b>17:00 之後只開放美國大西部區</b>，其餘園區陸續關閉，傍晚想續玩就固定在美國大西部。真正玩到深夜的只有跨年夜（12/31 延長到 23:00）。確切閉園時間以園區電話 <b>03-5475665</b> 及官方 LINE／FB 當日公告為準。</div>
+  </section>
+
+  <!-- MAP -->
+  <section id="map">
+    <h2><span class="dot"></span>園區設施配置示意圖</h2>
+    <p class="sub">依官網四大主題區整理的「示意圖」（非官方比例地圖），⚡ 為人氣／刺激設施。<b>點設施名稱就能看照片</b> 📷</p>
+    <div class="maplegend">
+      <span><i class="lg" style="background:var(--arab)"></i>阿拉伯皇宮</span>
+      <span><i class="lg" style="background:var(--pacific)"></i>南太平洋</span>
+      <span><i class="lg" style="background:var(--west)"></i>美國大西部</span>
+      <span><i class="lg" style="background:var(--africa)"></i>非洲部落</span>
+    </div>
+    <div class="map">
+      <div class="zone z-west">
+        <h3>🤠 美國大西部</h3>
+        <p class="zsub">西部拓荒主題 · 刺激設施最集中</p>
+        <div class="rides">
+          <span class="ride hot">⚡ 笑傲飛鷹</span>
+          <span class="ride hot">⚡ 西部瘋狂列車</span>
+          <span class="ride hot">⚡ 大峽谷急流泛舟</span>
+          <span class="ride">大馬靴</span>
+          <span class="ride">採礦車</span>
+          <span class="ride">老油井</span>
+          <span class="ride">醉酒桶</span>
+          <span class="ride">摩天蓬車</span>
+          <span class="ride">怨靈礦坑</span>
+          <span class="ride">決戰墓碑鎮 VR</span>
+        </div>
+      </div>
+      <div class="zone z-pacific">
+        <h3>🌊 南太平洋</h3>
+        <p class="zsub">海洋冒險主題 · 水上與擺盪設施</p>
+        <div class="rides">
+          <span class="ride hot">⚡ 大怒神</span>
+          <span class="ride hot">⚡ 大海嘯</span>
+          <span class="ride hot">⚡ 火山歷險</span>
+          <span class="ride">大海怪</span>
+          <span class="ride">大海盜</span>
+          <span class="ride">巨嘴鳥</span>
+          <span class="ride">搖滾蒸氣船</span>
+          <span class="ride">獨木舟</span>
+          <span class="ride">侏羅紀失樂園</span>
+        </div>
+      </div>
+      <div class="zone z-arab">
+        <h3>🕌 阿拉伯皇宮</h3>
+        <p class="zsub">入口主題區 · 親子與室內設施</p>
+        <div class="rides">
+          <span class="ride hot">⚡ 風火輪</span>
+          <span class="ride">阿里巴巴與四十大盜</span>
+          <span class="ride">阿努比斯的審判</span>
+          <span class="ride">天馬行空</span>
+          <span class="ride">哈比哈妮大冒險‧魔宮奪寶</span>
+          <span class="ride dead">蘇丹王大冒險（停用）</span>
+        </div>
+      </div>
+      <div class="zone z-africa">
+        <h3>🦁 非洲部落</h3>
+        <p class="zsub">動物生態主題 · 猛獸區與親子設施</p>
+        <div class="rides">
+          <span class="ride hot">⚡ 猛獸區巴士</span>
+          <span class="ride">蒸氣火車</span>
+          <span class="ride">騎兵隊</span>
+          <span class="ride">沙漠風暴</span>
+          <span class="ride">小小驛馬車</span>
+          <span class="ride">猴子行大運</span>
+        </div>
+      </div>
+      <div class="entrance">🚪 <b>主入口／售票口</b> 多由阿拉伯皇宮側進場 — 建議先衝人氣設施，再逆時針逛完四區</div>
+    </div>
+    <div class="animalbar">🐾 <b>生態教育體驗</b>（官網生態導覽列項目）：動物探索 · 蘇丹犀望巴士 · 狐獴體驗 · 動物展示區 · 親親園區 · 美洲野牛生態體驗。</div>
+  </section>
+
+  <!-- TABLE -->
+  <section id="table">
+    <h2><span class="dot"></span>12/27 完整票價 ＆ 資格對照表</h2>
+    <p class="sub">金額、日期皆照官網原樣，以下皆為 12/27 當天適用方案。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>方案</th><th>價格</th><th>主要資格</th><th>適用期間</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="disc">⚠️ 本頁為個人行程整理，非六福村官方網站。所有優惠「不可併用」、「不適用中型巴士以上團體」，部分需「主動告知並出示證件、入園後不再受理」；最終票價、資格認定、設施開放與活動辦法以
+      <a href="https://www.leofoovillage.com.tw/Infos/News/onsitesales" target="_blank" rel="noopener">六福村官網</a> 及現場公告為準。資料擷取日：2026/12/09。</div>
+  </section>
+
+  <footer>
+    六福村 12/27 行程規劃 · 個人整理（非官方）<br>
+    資料來源：<a href="https://www.leofoovillage.com.tw/Infos/News/onsitesales" target="_blank" rel="noopener">leofoovillage.com.tw</a>
+  </footer>
+</div>
+
+<script>
+const PROMOS=[
+ {nm:"SNOOPY 耶誕紅綠 Dress Code",price:"749",unit:"／人＋限量票卡",tier:"star",
+  who:"穿耶誕紅／綠服飾，主體顏色 70% 以上；單一配件不算，現場判定",
+  date:"11/28–1/3",note:"送完為止 · 平假日均適用"},
+ {nm:"耶誕午後票",price:"699",unit:"／人",tier:"",
+  who:"下午 1 點後購票入園",date:"11/28–1/3",note:"不適用水樂園票種 · 平假日均適用"},
+ {nm:"耶誕變裝大作戰",price:"599",unit:"／人",tier:"xmas",
+  who:"變裝入園，服飾 >70% 且有明顯整體造型；單一配件不算",date:"12/25–12/27",
+  note:"耶誕連假限定 · 只到今天"},
+ {nm:"耶誕親子歡樂頌",price:"999",unit:"／雙人（陪同 699/位）",tier:"xmas",
+  who:"成人＋兒童同行，兒童 12 歲以下",date:"12/25–12/27",note:"耶誕連假限定 · 只到今天"},
+ {nm:"桃竹鄉親優惠",price:"499",unit:"／人",tier:"xmas",
+  who:"身分證字號 H／J／O 或戶籍桃竹，需出示證件",date:"12/25–12/27",
+  note:"耶誕連假限定 · 只到今天"},
+ {nm:"運動幣優惠",price:"500",unit:"／門票（滿額免費）",tier:"",
+  who:"出示本人健保卡，每張至少折抵運動幣 100；折抵滿 500 可免費",date:"即日–12/31",
+  note:"每人每日限 1 張"},
+ {nm:"生肖／壽星優惠",price:"690",unit:"／本人（親友 799，至多4位）",tier:"",
+  who:"生肖屬馬 或 當月壽星，本人現場購票並出示證件",date:"1/1–12/30",
+  note:"水樂園不適用"},
+ {nm:"偶像收藏 票根應援",price:"699",unit:"／人",tier:"",
+  who:"出示 2026 年臺灣演唱會／音樂劇等票根（紙本或電子）",date:"6/27–12/30",
+  note:"水樂園票種不適用"},
+ {nm:"海外人士優惠",price:"699",unit:"／人",tier:"",
+  who:"持非本國護照或居留證，本人出示證件",date:"8/1–12/30",
+  note:"平假日適用"},
+ {nm:"白老虎尊榮年度護照",price:"3,600",unit:"／一般（優惠 2,800）",tier:"",
+  who:"記名本人使用，六福村遊客中心申辦，效期 1 年",date:"全年",
+  note:"水樂園開放為 6–9 月"}
+];
+const tbody=document.getElementById('tbody');
+function badge(p){
+  if(p.tier==='star') return '<span class="badge b-star">🎄 推薦</span>';
+  if(p.tier==='xmas') return '<span class="badge b-xmas">連假限定</span>';
+  return '';
+}
+tbody.innerHTML=PROMOS.map(p=>`<tr>
+   <td>${p.nm}</td><td>$${p.price}</td><td>${p.who}</td><td>${p.date}</td></tr>`).join('');
+</script>
+
+<div class="lb" id="lb" hidden>
+  <div class="lb-box" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <button class="lb-x" id="lbClose" aria-label="關閉">✕</button>
+    <div class="lb-imgwrap" id="lbWrap">
+      <img id="lbImg" alt="">
+      <div class="lb-fail" id="lbFail" hidden>這裡無法載入照片<br>請點下方「到官網看介紹」查看</div>
+    </div>
+    <div class="lb-info">
+      <div class="lb-zone" id="lbZone"></div>
+      <div class="lb-title" id="lbTitle"></div>
+      <div class="lb-nav">
+        <button id="lbPrev" type="button">‹ 上一個</button>
+        <a id="lbLink" href="#" target="_blank" rel="noopener">到官網看介紹 ↗</a>
+        <button id="lbNext" type="button">下一個 ›</button>
+      </div>
+      <div class="lb-credit">照片來源：六福村官網（點連結可看完整介紹）</div>
+    </div>
+  </div>
+</div>
+<script>
+const RIDE_PHOTOS={"大馬靴":["https://www.leofoovillage.com.tw/UploadImg/Ride/adacb34a-beb9-48de-a20e-1bfba6c84d55.jpeg","https://www.leofoovillage.com.tw/Rides/WestWorld/theridingboots"],"採礦車":["https://www.leofoovillage.com.tw/UploadImg/Ride/cfa0ed76-e6d3-4e25-86eb-a2aeb609a41b.jpeg","https://www.leofoovillage.com.tw/Rides/WestWorld/minecart"],"大峽谷急流泛舟":["https://www.leofoovillage.com.tw/UploadImg/Ride/ac081395-d7ab-46f3-9fa5-2b8bff97e206.jpeg","https://www.leofoovillage.com.tw/Rides/WestWorld/grandcanyonrapidrafting"],"笑傲飛鷹":["https://www.leofoovillage.com.tw/UploadImg/Ride/86354aa3-0e59-42b0-a508-49e2dd1b6bc2.jpeg","https://www.leofoovillage.com.tw/Rides/WestWorld/thecondorrollercostar"],"西部瘋狂列車":["https://www.leofoovillage.com.tw/UploadImg/Ride/a20b4d9b-2948-4698-976b-5df28fc722ef.jpeg","https://www.leofoovillage.com.tw/Rides/WestWorld/wildwesttrain"],"老油井":["https://www.leofoovillage.com.tw/UploadImg/Ride/57991588-71ab-42da-afca-8e397d01c81c.jpeg","https://www.leofoovillage.com.tw/Rides/WestWorld/theoldoilwell"],"醉酒桶":["https://www.leofoovillage.com.tw/UploadImg/Ride/8cd867cb-70f9-47ab-b574-e14f1014e97a.jpeg","https://www.leofoovillage.com.tw/Rides/WestWorld/thedrunkenwinebarrel"],"摩天蓬車":["https://www.leofoovillage.com.tw/UploadImg/Ride/92388c68-96ef-4608-920c-ee859e7884de.jpeg","https://www.leofoovillage.com.tw/Rides/WestWorld/ferriswheel"],"決戰墓碑鎮VR":["https://www.leofoovillage.com.tw/UploadImg/Ride/fbf8d662-0f04-44f5-9778-bfdb14649068.jpeg","https://www.leofoovillage.com.tw/Rides/WestWorld/tombstoneVR"],"怨靈礦坑":["https://www.leofoovillage.com.tw/UploadImg/Ride/c7814fe5-e372-4886-ba37-235d633e7898.jpeg","https://www.leofoovillage.com.tw/Rides/WestWorld/05e8cb0d-5524-4523-a33c-c7319475f398"],"大海怪":["https://www.leofoovillage.com.tw/UploadImg/Ride/23a5f6bd-3c83-46ea-9cf8-8c8034eccd58.jpeg","https://www.leofoovillage.com.tw/Rides/SouthPacific/giantseamonster"],"火山歷險":["https://www.leofoovillage.com.tw/UploadImg/Ride/9660f4a1-cefa-481a-8f63-60191b7fb618.jpeg","https://www.leofoovillage.com.tw/Rides/SouthPacific/volcanoadventure"],"大怒神":["https://www.leofoovillage.com.tw/UploadImg/Ride/229b52b9-c9b3-4f50-aed8-bf00e5dec5cd.jpeg","https://www.leofoovillage.com.tw/Rides/SouthPacific/bigraginggod"],"巨嘴鳥":["https://www.leofoovillage.com.tw/UploadImg/Ride/438e2a97-2c0c-4f88-8531-cd49ed0df4b4.jpeg","https://www.leofoovillage.com.tw/Rides/SouthPacific/thetoucan"],"大海盜":["https://www.leofoovillage.com.tw/UploadImg/Ride/b7d9e017-82b4-4686-9d61-bfa0b80b4438.jpeg","https://www.leofoovillage.com.tw/Rides/SouthPacific/greatpirate"],"侏羅紀失樂園":["https://www.leofoovillage.com.tw/UploadImg/Ride/6c015c60-f8ef-419d-bc31-3271bd3dc2aa.jpeg","https://www.leofoovillage.com.tw/Rides/SouthPacific/thelostworld"],"獨木舟":["https://www.leofoovillage.com.tw/UploadImg/Ride/04c27dd4-ec92-4c5f-88d2-87871e1266ab.jpeg","https://www.leofoovillage.com.tw/Rides/SouthPacific/canoe"],"搖滾蒸氣船":["https://www.leofoovillage.com.tw/UploadImg/Ride/47073163-801e-4dbe-bdbe-3e1d06a7b3e5.jpeg","https://www.leofoovillage.com.tw/Rides/SouthPacific/streamboat"],"大海嘯":["https://www.leofoovillage.com.tw/UploadImg/Ride/a17bbf41-e1b1-41dc-8333-492b03576900.jpeg","https://www.leofoovillage.com.tw/Rides/SouthPacific/gianttsunami"],"風火輪":["https://www.leofoovillage.com.tw/UploadImg/Ride/27d2139f-891b-437a-9424-4a7abb988430.jpeg","https://www.leofoovillage.com.tw/Rides/ArabPalace/wheelofwindandfire"],"阿里巴巴與四十大盜":["https://www.leofoovillage.com.tw/UploadImg/Ride/f51a3145-38ff-4aef-8a81-1d601ef5f494.jpeg","https://www.leofoovillage.com.tw/Rides/ArabPalace/alibaba"],"阿努比斯的審判":["https://www.leofoovillage.com.tw/UploadImg/Ride/7effb9d1-f4b4-4b75-8975-1cddf2f462b9.jpeg","https://www.leofoovillage.com.tw/Rides/ArabPalace/anubisjudgment"],"天馬行空":["https://www.leofoovillage.com.tw/UploadImg/Ride/04c28d78-1415-4975-b1c4-ff2aedaed1b0.jpeg","https://www.leofoovillage.com.tw/Rides/ArabPalace/flyinghorse"],"哈比哈妮大冒險‧魔宮奪寶":["https://www.leofoovillage.com.tw/UploadImg/Ride/197c0882-f50c-4ade-b27e-c3ead11a8c31.jpeg","https://www.leofoovillage.com.tw/Rides/ArabPalace/magicalpalace"],"蘇丹王大冒險":["https://www.leofoovillage.com.tw/UploadImg/Ride/d18a835a-e082-44eb-867f-d5af30ba38f4.jpeg","https://www.leofoovillage.com.tw/Rides/ArabPalace/e7edac7a-53af-4927-81d9-f14d2f214c0a"],"蒸氣火車":["https://www.leofoovillage.com.tw/UploadImg/Ride/09a0432b-f330-4d0f-be4c-af78df54d2b3.jpeg","https://www.leofoovillage.com.tw/Rides/AfricanTribe/56422359-c914-417b-b46c-b593f5bd47d8"],"小小驛馬車":["https://www.leofoovillage.com.tw/UploadImg/Ride/96bc977b-1728-4727-949f-ae6bbb75e6f9.jpeg","https://www.leofoovillage.com.tw/Rides/AfricanTribe/littlehorsecarriages"],"騎兵隊":["https://www.leofoovillage.com.tw/UploadImg/Ride/4fc3b5fa-a6c5-4acb-821d-da8de42d0049.jpeg","https://www.leofoovillage.com.tw/Rides/AfricanTribe/cavalry"],"沙漠風暴":["https://www.leofoovillage.com.tw/UploadImg/Ride/0e65e733-9302-42e2-84c3-e4e51997b783.jpeg","https://www.leofoovillage.com.tw/Rides/AfricanTribe/desertstorm"],"猛獸區巴士":["https://www.leofoovillage.com.tw/UploadImg/Ride/11975db5-0555-46e7-9373-52302b78426d.jpeg","https://www.leofoovillage.com.tw/Rides/AfricanTribe/ferociousbeastareabus"],"猴子行大運":["https://www.leofoovillage.com.tw/UploadImg/Ride/cfb5813d-b6e9-4218-bfd8-d16a17ed4556.jpeg","https://www.leofoovillage.com.tw/Rides/AfricanTribe/monkeybringsgoodluck"]};
+(function(){
+  const norm=t=>t.replace(/⚡|\s|　|（停用）|\[停止使用\]/g,'');
+  const lb=document.getElementById('lb'),img=document.getElementById('lbImg'),wrap=document.getElementById('lbWrap'),
+        fail=document.getElementById('lbFail'),zoneEl=document.getElementById('lbZone'),titleEl=document.getElementById('lbTitle'),
+        link=document.getElementById('lbLink');
+  let list=[],idx=0,lastFocus=null;
+  document.querySelectorAll('.zone').forEach(zone=>{
+    const zname=zone.querySelector('h3').textContent.trim();
+    const chips=[...zone.querySelectorAll('.ride')].filter(c=>RIDE_PHOTOS[norm(c.textContent)]);
+    chips.forEach((c,i)=>{
+      c.classList.add('has-photo');c.setAttribute('role','button');c.tabIndex=0;
+      c.setAttribute('aria-label',c.textContent.replace('⚡','').trim()+'，看照片');
+      const open=()=>{list=chips.map(x=>({name:x.textContent.replace('⚡','').trim(),zone:zname,d:RIDE_PHOTOS[norm(x.textContent)]}));show(i,c);};
+      c.addEventListener('click',open);
+      c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+    });
+  });
+  function show(i,from){
+    idx=(i+list.length)%list.length;const r=list[idx];
+    if(from)lastFocus=from;
+    zoneEl.textContent=r.zone+'　'+(idx+1)+' / '+list.length;titleEl.textContent=r.name;
+    link.href=r.d[1];img.alt=r.name;fail.hidden=true;wrap.classList.add('loading');
+    img.onload=()=>wrap.classList.remove('loading');
+    img.onerror=()=>{wrap.classList.remove('loading');fail.hidden=false;};
+    img.src=r.d[0];
+    if(lb.hidden){lb.hidden=false;document.body.style.overflow='hidden';document.getElementById('lbClose').focus();}
+  }
+  function close(){lb.hidden=true;document.body.style.overflow='';img.removeAttribute('src');if(lastFocus)lastFocus.focus();}
+  document.getElementById('lbClose').onclick=close;
+  document.getElementById('lbPrev').onclick=()=>show(idx-1);
+  document.getElementById('lbNext').onclick=()=>show(idx+1);
+  lb.addEventListener('click',e=>{if(e.target===lb)close();});
+  document.addEventListener('keydown',e=>{if(lb.hidden)return;
+    if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(idx-1);else if(e.key==='ArrowRight')show(idx+1);});
+})();
+</script>
+</body>
+</html>
